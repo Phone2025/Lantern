@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>The Lantern Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* A night scene: it keeps its dark sky in both light and dark mode */
+:root{--sky1:#0A1030;--sky2:#1C2C63;--ink:#F6F0DC;--card:#1A2350;--line:#8FA0D8;--gold:#FFD166;--glow:#FFB830;--ok:#7BE08A;--no:#FF8FB3;--unlit:#2A3566;--lit:0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#070C26;--sky2:#17245A}}
+:root[data-theme="dark"]{--sky1:#070C26;--sky2:#17245A}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#0A1030}
+html,body{margin:0}
+body{color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-weight:600;line-height:1.4;min-height:100vh;padding:20px 16px 60px;position:relative;
+background:radial-gradient(2px 2px at 12% 14%,#fff 60%,transparent),radial-gradient(2px 2px at 82% 9%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 30% 30%,#fff 60%,transparent),radial-gradient(2px 2px at 66% 24%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 92% 38%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 6% 52%,#fff 60%,transparent),linear-gradient(180deg,var(--sky1),var(--sky2));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(255,184,48,calc(var(--lit)*.35)),transparent 70%);transition:background .8s}
+body::after{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sky1);z-index:5}
+main{max-width:720px;margin:0 auto;position:relative}
+h1{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:clamp(32px,8vw,50px);line-height:1.05;margin:4px 0}
+.moon{display:inline-block;margin-right:8px}
+.sub{margin:0 0 16px;font-size:18px}
+.bar{background:rgba(255,255,255,.1);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.track{flex:1;height:14px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#FFB830,#FFE08A);border-radius:8px;transition:width .6s}
+.count{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:22px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;border-top:3px solid var(--line);margin-top:6px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lan{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;border-radius:16px}
+.lan svg{width:100%;max-width:130px;height:auto;overflow:visible;transition:transform .3s}
+.lan:hover svg{transform:rotate(3deg)}
+.lan .cap{font-size:13px;font-weight:800;text-align:center;min-height:18px;padding:0 2px}
+.lan .body{fill:var(--unlit);stroke:#7C8BC4;stroke-width:3;transition:fill .8s}
+.lan .cap2{fill:#5B6AA3;transition:fill .8s}
+.lan .rib{stroke:#5B6AA3;stroke-width:2;fill:none;transition:stroke .8s}
+.lan .num{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:34px;fill:#B9C4F0;text-anchor:middle}
+.lan .em{font-size:36px;text-anchor:middle;opacity:0}
+.lan .flame{opacity:0;transition:opacity .8s}
+.lan.lit svg{filter:drop-shadow(0 0 12px var(--glow)) drop-shadow(0 0 26px rgba(255,184,48,.55));animation:flick 3.2s ease-in-out infinite}
+.lan.lit .body{fill:url(#warm);stroke:#FFE9A8}
+.lan.lit .cap2{fill:#E0A526}
+.lan.lit .rib{stroke:#E0A526}
+.lan.lit .num{display:none}
+.lan.lit .em{opacity:1}
+.lan.lit .flame{opacity:.9}
+.lan.pop svg{animation:pop .9s ease-out}
+@keyframes flick{0%,100%{filter:drop-shadow(0 0 12px var(--glow)) drop-shadow(0 0 26px rgba(255,184,48,.55))}50%{filter:drop-shadow(0 0 18px var(--glow)) drop-shadow(0 0 34px rgba(255,184,48,.7))}}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
+.lan:focus-visible,.go:focus-visible,input:focus-visible,.foot button:focus-visible{outline:4px solid #FFD166;outline-offset:3px}
+.overlay{position:fixed;inset:0;background:rgba(3,6,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.panel{background:var(--card);border-radius:24px;border:3px solid var(--line);max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.panel h2{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:28px;margin:0 0 6px;color:var(--gold)}
+.panel p.q{font-size:20px;margin:0 0 14px}
+.f{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.f label{flex:0 0 42%;font-size:16px;font-weight:800}
+.f input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:12px;border:3px solid var(--line);background:#0E1538;color:var(--ink)}
+.f input.good{border-color:var(--ok)}
+.f input.bad{border-color:var(--no)}
+.row{display:flex;gap:10px;margin-top:12px}
+.go{flex:1;font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:14px;border:3px solid var(--gold);background:var(--gold);color:#1E2542;cursor:pointer;min-height:48px}
+.go.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.msg{min-height:26px;margin-top:8px;font-weight:800}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.win{background:rgba(255,209,102,.18);border:3px solid var(--gold);border-radius:18px;padding:16px;text-align:center;margin-top:18px;display:none;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:24px}
+.win.show{display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;font-size:14px;flex-wrap:wrap}
+.foot button{font:inherit;font-weight:800;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){.lan.lit svg,.lan.pop svg{animation:none}.fill,.lan .body,.lan svg{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="warm" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#FFB830"/></radialGradient></defs></svg>
+<main>
+<h1><span class="moon">🌙</span>The Lantern Trail</h1>
+<p class="sub">Solve each lantern’s maths to light it up.</p>
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><div class="count" id="count"></div></div>
+<div class="grid" id="grid"></div>
+<div class="win" id="win"></div>
+<div class="foot"><span>Work it out on paper first. Tap a lantern to start!</span><button id="reset">Start again</button></div>
+</main>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ph">
+<div class="panel">
+<h2 id="ph"></h2><p class="q" id="pq"></p><div id="pf"></div>
+<div class="msg" id="pm" aria-live="polite"></div>
+<div class="row"><button class="go alt" id="pc">Close</button><button class="go" id="pk">Check my answer</button></div>
+</div>
+</div>
+<div class="overlay" id="rov" role="dialog" aria-modal="true" aria-labelledby="rh">
+<div class="panel">
+<h2 id="rh">Start again?</h2><p class="q">This turns all the lanterns off.</p>
+<div class="row"><button class="go alt" id="rno">Keep my lanterns</button><button class="go" id="ryes">Yes, start again</button></div>
+</div>
+</div>
+<script>
+{
+/* [question, [[label, answer, wrong words…]], emoji, praise] */
+var D=[
+['Each lantern has 2 LED lights. How many lights are on 9 lanterns?',[['Lights','18']],'🏮','Glowing!'],
+['Share 24 dates equally between 4 plates. How many dates on each plate?',[['Dates on each plate','6']],'🌴','Sweet dates!'],
+['A box has 5 rows of 8 dates. How many dates are in the box?',[['Dates','40']],'✨','Sparkling!'],
+['Sunset is at 5:40 pm. The lanterns turn on 30 minutes later. What time is that?',[['Time','6:10']],'🌅','Sunset glow!'],
+['Three classes collect 125 SAR, 80 SAR and 95 SAR to help others. What is the total? Use the column method.',[['Total (SAR)','300']],'💛','Kindness shines!'],
+['A lantern kit has 400 beads. You use 175. How many are left?',[['Beads left','225']],'💎','Sparkly beads!'],
+['A cube-shaped lantern. How many faces, edges and vertices does it have?',[['Faces','6'],['Edges','12'],['Vertices','8']],'🧊','A perfect cube!'],
+['An 8-point star. Is each point acute, right or obtuse?',[['Type of angle','acute','right','obtuse']],'⭐','A bright star!'],
+['There are 18 lanterns. 1/2 are blue and 1/3 are gold. How many of each?',[['Blue','9'],['Gold','6']],'🎨','So colourful!'],
+['The pattern is crescent, star, star, crescent, star, star… What is the 10th shape?',[['10th shape','crescent','star']],'🌙','A crescent moon!'],
+['Favourite lantern colour: blue 8, gold 12, green 6, red 10. How many children voted? How many more chose gold than green?',[['Voted','36'],['How many more','6']],'📊','Great chart!'],
+['BOSS LANTERN! We need 30 paper lanterns. Each takes 3 sheets. How many sheets? A pack has 10 sheets. How many packs?',[['Sheets','90'],['Packs','9']],'🕌','The trail is lit!']];
+var done=[],cur=-1,busy=false;
+var $=function(i){return document.getElementById(i)};
+try{var sv=JSON.parse(localStorage.getItem('lt')||'null');if(Array.isArray(sv))done=sv.filter(function(x){return typeof x==='number'&&x>=0&&x<D.length})}catch(e){}
+function save(){try{localStorage.setItem('lt',JSON.stringify(done))}catch(e){}}
+/* Marks one box. Only one number may be typed, so a list of guesses is not marked right. */
+function ok(u,f){var a=f[1];u=String(u).toLowerCase().trim();if(!u)return false;
+if(/[a-z]/.test(a)){if(u.indexOf(a)<0)return false;for(var k=2;k<f.length;k++)if(u.indexOf(f[k])>-1)return false;return true}
+if(a.indexOf(':')>-1){var t=u.replace(/[^0-9:.]/g,'').replace('.',':').match(/^(\d{1,2}):(\d{2})$/);
+if(!t)return false;var h=+t[1]%12||12,want=a.split(':');return h===+want[0]&&t[2]===want[1]}
+var m=u.replace(/,/g,'').match(/\d+/g);return !!m&&m.length===1&&m[0]===a}
+function svg(i){return '<svg viewBox="0 0 100 150" aria-hidden="true"><line x1="50" y1="0" x2="50" y2="20" stroke="#8FA0D8" stroke-width="3"/><circle cx="50" cy="23" r="5" fill="none" stroke="#8FA0D8" stroke-width="3"/>'+
+'<rect class="cap2" x="32" y="28" width="36" height="12" rx="5"/><path class="body" d="M28 42 Q8 82 28 120 L72 120 Q92 82 72 42 Z"/>'+
+'<path class="rib" d="M50 42 Q38 82 50 120 M50 42 Q62 82 50 120"/><ellipse class="flame" cx="50" cy="82" rx="22" ry="30" fill="#FFF6CC"/>'+
+'<rect class="cap2" x="32" y="120" width="36" height="10" rx="5"/><line x1="50" y1="130" x2="50" y2="146" stroke="#E0A526" stroke-width="3"/><circle cx="50" cy="147" r="3.5" class="cap2"/>'+
+'<text class="num" x="50" y="94">'+(i+1)+'</text><text class="em" x="50" y="94">'+D[i][2]+'</text></svg>'}
+function render(){var g=$('grid');g.innerHTML='';
+D.forEach(function(d,i){var lit=done.indexOf(i)>-1,b=document.createElement('button');b.className='lan'+(lit?' lit':'');
+b.setAttribute('aria-label','Lantern '+(i+1)+(lit?', lit':', not lit yet'));
+b.innerHTML=svg(i)+'<span class="cap">'+(lit?d[3]:'Lantern '+(i+1))+'</span>';b.onclick=function(){openQ(i)};g.appendChild(b)});
+var n=done.length;$('fill').style.width=(n/D.length*100)+'%';$('count').textContent='🏮 '+n+' / '+D.length;
+document.documentElement.style.setProperty('--lit',n/D.length);
+var w=$('win');if(n===D.length){w.textContent='The whole trail is lit! Amazing maths! Take a photo of your lanterns and add it to Toddle.';w.classList.add('show')}else w.classList.remove('show')}
+function openQ(i){cur=i;busy=false;var d=D[i],lit=done.indexOf(i)>-1;
+$('ph').textContent='Lantern '+(i+1);$('pq').textContent=d[0];$('pm').textContent='';$('pm').className='msg';
+var h='';d[1].forEach(function(f,k){h+='<div class="f"><label for="in'+k+'">'+f[0]+'</label><input id="in'+k+'" autocomplete="off" inputmode="'+(/[a-z]/.test(f[1])?'text':f[1].indexOf(':')>-1?'text':'numeric')+'" value="'+(lit?f[1]:'')+'"></div>'});
+$('pf').innerHTML=h;
+if(lit){$('pm').textContent='This lantern is already lit! '+d[2];$('pm').className='msg ok'}
+$('ov').classList.add('show');var f=$('in0');if(f&&!lit)f.focus();else $('pc').focus()}
+function closeQ(){$('ov').classList.remove('show');var b=$('grid').children[cur];if(b)b.focus()}
+function check(){if(busy)return;var d=D[cur],all=true;
+d[1].forEach(function(f,k){var inp=$('in'+k),r=ok(inp.value,f);inp.className=r?'good':'bad';if(!r)all=false});
+var m=$('pm');
+if(all){busy=true;var first=done.indexOf(cur)<0;if(first)done.push(cur);save();m.textContent='Correct! Lighting the lantern… '+d[2];m.className='msg ok';
+setTimeout(function(){$('ov').classList.remove('show');render();var b=$('grid').children[cur];if(b){if(first)b.classList.add('pop');b.focus()}},900)}
+else{m.textContent='Not quite yet. Draw it or use your times tables, then try again!';m.className='msg no'}}
+$('pk').onclick=check;$('pc').onclick=closeQ;
+$('ov').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();check()}if(e.key==='Escape')closeQ()});
+$('reset').onclick=function(){$('rov').classList.add('show');$('rno').focus()};
+function closeR(){$('rov').classList.remove('show');$('reset').focus()}
+$('rno').onclick=closeR;
+$('ryes').onclick=function(){done=[];save();render();closeR()};
+$('rov').addEventListener('keydown',function(e){if(e.key==='Escape')closeR()});
+render();
+}
+</script>
+</body>
+</html>
